@@ -59,10 +59,13 @@
           <span class="stat-value"><span id="total-downloads">—</span><span class="stat-unit">回</span></span>
           <span class="stat-note" id="total-note"></span>
         </div>
-        <div class="panel ranking-panel">
-          <h3 class="ranking-title">アプリ別ランキング</h3>
-          <ol class="ranking" id="ranking" aria-live="polite"></ol>
-        </div>
+        <figure class="panel ranking-panel" aria-labelledby="ranking-title">
+          <figcaption class="ranking-head">
+            <h3 class="ranking-title" id="ranking-title">アプリ別ダウンロード数</h3>
+            <span class="muted ranking-sub">多い順</span>
+          </figcaption>
+          <div class="bar-chart" id="ranking" aria-live="polite"></div>
+        </figure>
       </div>
     </section>
 

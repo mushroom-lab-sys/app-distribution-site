@@ -31,34 +31,90 @@ function renderDownloads(apps) {
   document.getElementById('total-downloads').textContent = formatCount(total);
   document.getElementById('total-note').textContent = apps.length ? `公開中の ${apps.length} 個のアプリの合計` : '';
 
-  const list = document.getElementById('ranking');
+  const chart = document.getElementById('ranking');
   if (!apps.length) {
-    list.replaceChildren(el('li', { class: 'empty', text: '公開中のアプリはまだありません。' }));
+    chart.replaceChildren(el('p', { class: 'empty', text: '公開中のアプリはまだありません。' }));
     return;
   }
+  renderBarChart(chart, apps, total);
+}
 
+/** 横軸の目盛り: 最大値を 1・2・5 × 10^n の刻みで切り上げ、4区間前後にする */
+function niceScale(max) {
+  if (max <= 0) return { max: 4, step: 1 };
+  const raw = max / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw));
+  return { max: Math.ceil(max / step) * step, step };
+}
+
+/** アプリ別ダウンロード数の横棒グラフ(多い順)。値は文字でも表示し、色・長さだけに頼らない */
+function renderBarChart(chart, apps, total) {
   // 多い順。同数は名前順で、順位は同じにする(1, 1, 3 …)
   const sorted = [...apps].sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name, 'ja'));
-  const max = sorted[0].downloads;
+  const scale = niceScale(sorted[0].downloads);
+  const ticks = [];
+  for (let v = 0; v <= scale.max; v += scale.step) ticks.push(v);
+  const pos = (v) => (v / scale.max) * 100;
+
+  const tooltip = el('div', { class: 'bar-tooltip', role: 'tooltip', hidden: true });
+  const gridLines = () => ticks.map((t) => el('span', { class: `bar-grid${t === 0 ? ' is-base' : ''}`, style: `left:${pos(t)}%`, 'aria-hidden': 'true' }));
+
   let rank = 0;
-  list.replaceChildren(
-    ...sorted.map((a, i) => {
-      if (i === 0 || a.downloads !== sorted[i - 1].downloads) rank = i + 1;
-      const pct = max > 0 ? (a.downloads / max) * 100 : 0;
-      return el(
-        'li',
-        { class: 'ranking-row' },
-        el('span', { class: `ranking-rank${rank <= 3 && a.downloads > 0 ? ' is-top' : ''}`, text: `${rank}位` }),
-        el(
-          'div',
-          { class: 'ranking-body' },
-          el('a', { class: 'ranking-name', href: appPath(a.slug), text: a.name }),
-          el('div', { class: 'ranking-track', 'aria-hidden': 'true' }, a.downloads > 0 ? el('span', { class: 'ranking-bar', style: `width:${pct}%` }) : null),
-        ),
-        el('span', { class: 'ranking-value', text: `${formatCount(a.downloads)} 回` }),
-      );
-    }),
+  const rows = sorted.map((a, i) => {
+    if (i === 0 || a.downloads !== sorted[i - 1].downloads) rank = i + 1;
+    const share = total > 0 ? Math.round((a.downloads / total) * 100) : 0;
+    const summary = `${rank}位 ${a.name}: ${formatCount(a.downloads)} 回(全体の ${share}%)`;
+    const area = el(
+      'div',
+      { class: 'bar-area' },
+      ...gridLines(),
+      a.downloads > 0 ? el('span', { class: 'bar', style: `width:${pos(a.downloads)}%`, 'aria-hidden': 'true' }) : null,
+      el('span', { class: 'bar-value', style: `left:${pos(a.downloads)}%`, text: `${formatCount(a.downloads)} 回` }),
+    );
+    const row = el(
+      'div',
+      { class: 'bar-row', role: 'listitem', tabindex: 0, 'aria-label': summary },
+      el('span', { class: `bar-rank${rank <= 3 && a.downloads > 0 ? ' is-top' : ''}`, text: `${rank}位` }),
+      el('a', { class: 'bar-label', href: appPath(a.slug), title: a.name, text: a.name, tabindex: -1 }),
+      el('div', { class: 'bar-plot' }, area),
+    );
+    const show = () => {
+      tooltip.textContent = summary;
+      tooltip.hidden = false;
+      // 棒の先端の上に出す。はみ出す場合はグラフ内に収める
+      const chartBox = chart.getBoundingClientRect();
+      const areaBox = area.getBoundingClientRect();
+      const x = areaBox.left - chartBox.left + (areaBox.width * pos(a.downloads)) / 100;
+      const half = tooltip.offsetWidth / 2;
+      tooltip.style.left = `${Math.min(Math.max(x, half), chartBox.width - half)}px`;
+      tooltip.style.top = `${areaBox.top - chartBox.top - tooltip.offsetHeight - 6}px`;
+      row.classList.add('is-active');
+    };
+    const hide = () => {
+      tooltip.hidden = true;
+      row.classList.remove('is-active');
+    };
+    row.addEventListener('mouseenter', show);
+    row.addEventListener('mouseleave', hide);
+    row.addEventListener('focus', show);
+    row.addEventListener('blur', hide);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') location.href = appPath(a.slug);
+    });
+    return row;
+  });
+
+  // 横軸の目盛りの数値
+  const axis = el(
+    'div',
+    { class: 'bar-axis', 'aria-hidden': 'true' },
+    el('span'),
+    el('span'),
+    el('div', { class: 'bar-plot' }, el('div', { class: 'bar-area' }, ...ticks.map((t) => el('span', { class: 'bar-tick', style: `left:${pos(t)}%`, text: formatCount(t) })))),
   );
+
+  chart.replaceChildren(el('div', { class: 'bar-rows', role: 'list', 'aria-label': 'アプリ別ダウンロード数(多い順)' }, ...rows), axis, tooltip);
 }
 
 async function main() {
@@ -68,7 +124,7 @@ async function main() {
     renderDownloads(apps);
     grid.replaceChildren(...apps.map(appCard), placeholderCard());
   } catch {
-    document.getElementById('ranking').replaceChildren(el('li', { class: 'empty', text: 'ダウンロード数を読み込めませんでした。' }));
+    document.getElementById('ranking').replaceChildren(el('p', { class: 'empty', text: 'ダウンロード数を読み込めませんでした。' }));
     grid.replaceChildren(el('p', { class: 'empty', text: 'アプリ一覧を読み込めませんでした。' }));
   }
 }

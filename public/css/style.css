@@ -169,18 +169,42 @@ select { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid v
 .stat-value { font-size: clamp(36px, 6vw, 48px); font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stat-unit { font-size: 18px; font-weight: 500; margin-left: 6px; color: var(--ink-3); }
 .stat-note { font-size: 13px; color: var(--muted); }
+.ranking-panel { margin: 0; }
+.ranking-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ranking-title { margin: 0; font-size: 16px; }
-.ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.ranking-row { display: grid; grid-template-columns: 3.5em minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.ranking-rank { font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ranking-rank.is-top { color: var(--ink); font-weight: 700; }
-.ranking-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ranking-name { font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ranking-name:hover { color: var(--accent); text-decoration: underline; }
-.ranking-track { height: 10px; border-left: 1px solid var(--line-strong); }
-.ranking-bar { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
-.ranking-value { font-size: 14px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ranking .empty { padding: 8px; }
+.ranking-sub { font-size: 13px; }
+
+/* 横棒グラフ(アプリ別ダウンロード数)。列: 順位 | アプリ名 | 棒 */
+.bar-chart { position: relative; --bar-cols: 3em minmax(6em, 12em) minmax(0, 1fr); }
+.bar-rows { display: flex; flex-direction: column; }
+.bar-row { display: grid; grid-template-columns: var(--bar-cols); align-items: center; gap: 12px; padding: 6px 0; border-radius: 6px; cursor: default; }
+.bar-row:hover, .bar-row.is-active { background: var(--bg); }
+.bar-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar-rank { font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.bar-rank.is-top { color: var(--ink); font-weight: 700; }
+.bar-label { font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-label:hover { color: var(--accent); text-decoration: underline; }
+/* 棒の右側に回数ラベルの余白を取る(最大値の棒でもラベルがはみ出さない) */
+.bar-plot { padding-right: 5em; min-width: 0; }
+.bar-area { position: relative; height: 20px; }
+.bar-grid { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1px dashed var(--line); }
+.bar-grid.is-base { border-left: 1px solid var(--line-strong); }
+.bar { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bar-row.is-active .bar { background: var(--accent-dark); }
+.bar-value { position: absolute; top: 50%; transform: translate(6px, -50%); font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-axis { display: grid; grid-template-columns: var(--bar-cols); gap: 12px; margin-top: 4px; }
+.bar-axis .bar-area { height: 18px; }
+.bar-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar-tooltip { position: absolute; z-index: 5; transform: translateX(-50%); pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.5; padding: 6px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+/* スマホ幅: 1行目に順位とアプリ名、2行目に棒を全幅で描く */
+@media (max-width: 560px) {
+  .bar-chart { --bar-cols: 2.5em minmax(0, 1fr); }
+  .bar-row { row-gap: 4px; padding: 8px 0; }
+  .bar-row .bar-plot, .bar-axis .bar-plot { grid-column: 2; }
+  .bar-axis > span:nth-child(2) { display: none; }
+  .bar-plot { padding-right: 4em; }
+}
+.bar-chart .empty { padding: 8px; }
 
 /* 管理画面: 本番DBを操作中の帯(npm run admin) */
 .env-banner { position: sticky; top: 0; z-index: 10; background: var(--danger); color: #fff; font-size: 14px; font-weight: 700; text-align: center; padding: 8px 16px; }
