@@ -30,6 +30,8 @@
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": "",
     // 管理画面に「本番DBを操作中」の帯を出す
-    "ENV_LABEL": "本番DBを操作中"
+    "ENV_LABEL": "本番DBを操作中",
+    // 管理画面の「公開ページを開く」「公開サイトを見る」は、ローカルではなく本番のページを開く
+    "PUBLIC_SITE_URL": "https://app-distribution-site.mushroom-lab.workers.dev"
   }
 }

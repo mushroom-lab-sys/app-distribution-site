@@ -20,7 +20,11 @@ export async function findPublishedApp(db: D1Database, slug: string): Promise<Ap
 
 /** フロントに渡す設定(公開してよい値のみ) */
 publicApi.get('/config', (c) =>
-  c.json({ turnstileSiteKey: c.env.TURNSTILE_SITE_KEY, ...(c.env.ENV_LABEL ? { envLabel: c.env.ENV_LABEL } : {}) }),
+  c.json({
+    turnstileSiteKey: c.env.TURNSTILE_SITE_KEY,
+    ...(c.env.ENV_LABEL ? { envLabel: c.env.ENV_LABEL } : {}),
+    ...(c.env.PUBLIC_SITE_URL ? { publicSiteUrl: c.env.PUBLIC_SITE_URL.replace(/\/+$/, '') } : {}),
+  }),
 );
 
 /** アプリごとのダウンロード数(downloads を集計したサブクエリ。apps に LEFT JOIN して使う) */

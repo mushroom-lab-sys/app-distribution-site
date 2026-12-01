@@ -1,9 +1,9 @@
-import { api, appPath, el, errorMessage, formatDate, showEnvBanner } from './common.js';
+import { api, appPath, el, errorMessage, formatDate, loadAdminConfig, publicUrl, showEnvBanner } from './common.js';
 import { FIELD_LABELS, LIST_FIELDS, TEXT_FIELDS, publishIssues } from './app-fields.js';
 
 showEnvBanner();
 
-const state = { apps: [], editingId: null };
+const state = { apps: [], editingId: null, publicSiteUrl: '' };
 const $ = (id) => document.getElementById(id);
 const field = (name) => $(`f-${name}`);
 
@@ -48,7 +48,7 @@ function appRow(a) {
     el(
       'div',
       { class: 'admin-actions' },
-      a.isPublished ? el('a', { class: 'btn btn-secondary', href: appPath(a.slug), target: '_blank', rel: 'noopener', text: '公開ページを開く' }) : null,
+      a.isPublished ? el('a', { class: 'btn btn-secondary', href: publicUrl(appPath(a.slug), state.publicSiteUrl), target: '_blank', rel: 'noopener', text: '公開ページを開く' }) : null,
       el('button', { type: 'button', class: ready ? 'btn btn-secondary' : 'btn btn-primary', text: '編集', onclick: () => openForm(a) }),
       el('button', {
         type: 'button',
@@ -164,4 +164,8 @@ $('new-app-btn').addEventListener('click', () => openForm());
 $('cancel-btn').addEventListener('click', closeForm);
 $('app-form').addEventListener('submit', onSubmit);
 field('slug').addEventListener('input', updateSlugPreview);
-load();
+// 管理サーバー(本番DB接続)では「公開ページを開く」を本番のURLにしてから一覧を描く
+loadAdminConfig().then(({ publicSiteUrl = '' }) => {
+  state.publicSiteUrl = publicSiteUrl;
+  return load();
+});

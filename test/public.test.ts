@@ -114,3 +114,11 @@ describe('GET /api/config の envLabel', () => {
     expect(await res.json()).toEqual({ turnstileSiteKey: env.TURNSTILE_SITE_KEY, envLabel: '本番DBを操作中' });
   });
 });
+
+describe('GET /api/config の publicSiteUrl', () => {
+  it('PUBLIC_SITE_URL が設定されているときだけ、末尾の / を除いて返す(npm run admin 用)', async () => {
+    const app = (await import('../src/index')).default;
+    const res = await app.request('/api/config', {}, { ...env, PUBLIC_SITE_URL: 'https://example.test/' });
+    expect(await res.json()).toEqual({ turnstileSiteKey: env.TURNSTILE_SITE_KEY, publicSiteUrl: 'https://example.test' });
+  });
+});

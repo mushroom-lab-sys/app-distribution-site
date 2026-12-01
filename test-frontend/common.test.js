@@ -59,3 +59,18 @@ describe('errorMessage: API のエラーコードを日本語にする', () => {
     expect(errorMessage(undefined)).toBe('エラーが発生しました。時間をおいて再度お試しください。');
   });
 });
+
+describe('publicUrl: 管理画面から開く公開ページの URL', () => {
+  it('管理サーバー(本番DB接続)では本番の URL にする', async () => {
+    const { publicUrl } = await import('../public/js/common.js');
+    expect(publicUrl('/apps/monthly-report-creater', 'https://app-distribution-site.mushroom-lab.workers.dev')).toBe(
+      'https://app-distribution-site.mushroom-lab.workers.dev/apps/monthly-report-creater',
+    );
+  });
+
+  it('設定がなければ同じサーバーのページ(ローカル開発・本番)', async () => {
+    const { publicUrl } = await import('../public/js/common.js');
+    expect(publicUrl('/')).toBe('/');
+    expect(publicUrl('/apps/x', '')).toBe('/apps/x');
+  });
+});

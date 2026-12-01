@@ -18,14 +18,30 @@ export const ERROR_MESSAGES = {
   slug_taken: 'このURL用ID(slug)はすでに使われています。',
 };
 
-/** 管理画面: ENV_LABEL が設定されていれば(npm run admin)、画面上部に警告の帯を出す */
+/**
+ * 管理画面用の設定(npm run admin のとき): envLabel = 警告の帯、publicSiteUrl = 公開ページを開くときの本番URL。
+ * ローカルの npm run dev や本番ではどちらも空
+ */
+let adminConfig;
+export function loadAdminConfig() {
+  adminConfig ??= api('/api/config').catch(() => ({}));
+  return adminConfig;
+}
+
+/** 公開サイトのURL。管理サーバー(本番DB接続)では本番のページを指す */
+export function publicUrl(path, publicSiteUrl = '') {
+  return `${publicSiteUrl}${path}`;
+}
+
+/** 管理画面: 警告の帯を出し、data-public-link のリンクを公開サイトのURLにする */
 export async function showEnvBanner() {
-  try {
-    const { envLabel } = await api('/api/config');
-    if (!envLabel) return;
+  const { envLabel, publicSiteUrl = '' } = await loadAdminConfig();
+  for (const a of document.querySelectorAll('a[data-public-link]')) {
+    a.href = publicUrl(a.dataset.publicLink, publicSiteUrl);
+    if (publicSiteUrl) a.target = '_blank';
+  }
+  if (envLabel) {
     document.body.prepend(el('div', { class: 'env-banner', role: 'note', text: `${envLabel}: ここでの変更は公開中のサイトにすぐ反映されます` }));
-  } catch {
-    // 帯は補助表示なので、取得できなくても管理画面はそのまま使う
   }
 }
 

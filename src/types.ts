@@ -12,6 +12,8 @@ export interface Env {
   IP_HASH_SALT?: string;
   /** 管理画面に出す環境名の帯(wrangler.admin.jsonc で「本番DBを操作中」を設定)。本番では空 */
   ENV_LABEL?: string;
+  /** 管理画面から開く公開サイトのURL(wrangler.admin.jsonc で本番のURLを設定)。空ならこのサーバー自身 */
+  PUBLIC_SITE_URL?: string;
   /** ローカル開発専用。'true' のとき管理APIの認証をスキップする */
   ADMIN_DEV_BYPASS?: string;
 }
