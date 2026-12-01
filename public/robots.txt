@@ -1,4 +1,6 @@
 User-agent: *
 Disallow: /admin
-Disallow: /api/
+Disallow: /api/admin
 Disallow: /apps/*/download
+
+Sitemap: https://app-distribution-site.mushroom-lab.workers.dev/sitemap.xml

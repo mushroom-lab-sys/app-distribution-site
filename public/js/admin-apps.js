@@ -34,7 +34,37 @@ function setMessage(text, kind = '') {
 
 /* ---------- 一覧 ---------- */
 
+/* ---------- 公開前チェック ---------- */
+
+/** 仮の文字(例: "[キャッチコピー：…]")が残っていないか */
+const PLACEHOLDER = /\[[^\]]+\]/;
+
+/** 公開してよい状態かを確認し、足りないものを返す(空配列なら公開できる) */
+function publishIssues(a) {
+  const issues = [];
+  if (!a.tagline) issues.push('キャッチコピーが空です');
+  if (!a.description) issues.push('概要が空です');
+  if (!a.downloadUrl) issues.push('ダウンロードURLが未設定です');
+  if (!a.version) issues.push('バージョンが空です');
+  const fields = [...TEXT_FIELDS.map((name) => [FIELD_LABELS[name] ?? name, a[name] ?? '']), ...LIST_FIELDS.map((name) => [FIELD_LABELS[name] ?? name, (a[name] ?? []).join('\n')])];
+  const withPlaceholder = fields.filter(([, v]) => PLACEHOLDER.test(v)).map(([label]) => label.replace(/[（(].*$/, ''));
+  if (withPlaceholder.length) issues.push(`仮の文字「[…]」が残っています: ${withPlaceholder.join('、')}`);
+  return issues;
+}
+
+function publishCheck(a, issues) {
+  if (a.isPublished) return null;
+  return el(
+    'div',
+    { class: `publish-check${issues.length ? ' has-issues' : ''}` },
+    el('strong', { text: issues.length ? `公開前チェック: ${issues.length} 件の要対応` : '公開前チェック: OK — 1クリックで公開できます' }),
+    issues.length ? el('ul', {}, ...issues.map((t) => el('li', { text: t }))) : null,
+  );
+}
+
 function appRow(a) {
+  const issues = publishIssues(a);
+  const ready = !a.isPublished && issues.length === 0;
   return el(
     'article',
     { class: `panel admin-comment${a.isPublished ? '' : ' is-draft'}` },
@@ -49,17 +79,19 @@ function appRow(a) {
       el('span', { text: `ダウンロード ${(a.downloads ?? 0).toLocaleString('ja-JP')} 回` }),
     ),
     a.tagline ? el('p', { class: 'comment-body', style: 'font-size:14px', text: a.tagline }) : null,
+    publishCheck(a, issues),
     el(
       'div',
       { class: 'admin-actions' },
       a.isPublished ? el('a', { class: 'btn btn-secondary', href: appPath(a.slug), target: '_blank', rel: 'noopener', text: '公開ページを開く' }) : null,
+      el('button', { type: 'button', class: ready ? 'btn btn-secondary' : 'btn btn-primary', text: '編集', onclick: () => openForm(a) }),
       el('button', {
         type: 'button',
-        class: 'btn btn-secondary',
+        // 公開前チェックが OK なら主ボタン(1クリックで公開)
+        class: ready ? 'btn btn-primary' : 'btn btn-secondary',
         text: a.isPublished ? '非公開にする' : '公開する',
-        onclick: () => togglePublish(a),
+        onclick: () => togglePublish(a, issues),
       }),
-      el('button', { type: 'button', class: 'btn btn-primary', text: '編集', onclick: () => openForm(a) }),
     ),
   );
 }
@@ -74,9 +106,10 @@ async function load() {
   }
 }
 
-async function togglePublish(a) {
+async function togglePublish(a, issues = []) {
   const next = !a.isPublished;
-  if (next && !a.downloadUrl && !confirm('ダウンロードURLが未設定です。このまま公開しますか？')) return;
+  // 公開前チェックが OK なら確認なしで公開する。要対応があるときだけ確認する
+  if (next && issues.length && !confirm(`公開前チェックで ${issues.length} 件の要対応があります。\n\n・${issues.join('\n・')}\n\nこのまま公開しますか？`)) return;
   try {
     await api(`/api/admin/apps/${a.id}`, { method: 'PATCH', json: { isPublished: next } });
     setMessage(next ? `「${a.name}」を公開しました。` : `「${a.name}」を非公開にしました。`, 'success');

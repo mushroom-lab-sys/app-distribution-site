@@ -208,3 +208,8 @@ select { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid v
 
 /* 管理画面: 本番DBを操作中の帯(npm run admin) */
 .env-banner { position: sticky; top: 0; z-index: 10; background: var(--danger); color: #fff; font-size: 14px; font-weight: 700; text-align: center; padding: 8px 16px; }
+
+/* 管理画面: 公開前チェック(状態は文字でも示し、色だけに頼らない) */
+.publish-check { font-size: 13px; border-radius: 8px; padding: 10px 14px; background: #dcf3ee; color: #0f5f57; border: 1px solid #a9ded3; }
+.publish-check.has-issues { background: #fdf3e3; color: #7a4a06; border-color: #f0d3a2; }
+.publish-check ul { margin: 6px 0 0; padding-left: 18px; }

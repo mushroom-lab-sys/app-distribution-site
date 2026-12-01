@@ -3,34 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[サイト名] | 個人開発アプリの配布サイト</title>
-  <meta name="description" content="個人で開発したアプリを無料で配布しています。すべてソースコードを公開しています。">
-  <link rel="canonical" href="https://[ドメイン]/">
+  <title>Mushroom Lab | Windows向け個人開発アプリを無料で配布</title>
+  <meta name="description" content="Mushroom Lab は、個人で開発した Windows 向けの業務効率化アプリを無料で配布しているサイトです。すべてソースコードを公開しており、感想・バグ報告・改善要望は登録不要・匿名で送れます。">
+  <link rel="canonical" href="https://app-distribution-site.mushroom-lab.workers.dev/">
+  <meta name="theme-color" content="#2457c5">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="[サイト名]">
-  <meta property="og:title" content="[サイト名] | 個人開発アプリの配布サイト">
-  <meta property="og:description" content="個人で開発したアプリを無料で配布しています。すべてソースコードを公開しています。">
-  <meta property="og:url" content="https://[ドメイン]/">
-  <meta property="og:image" content="https://[ドメイン]/og-image.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="Mushroom Lab">
+  <meta property="og:title" content="Mushroom Lab | Windows向け個人開発アプリを無料で配布">
+  <meta property="og:description" content="個人で開発した Windows 向けアプリを無料で配布しています。すべてソースコードを公開しています。">
+  <meta property="og:url" content="https://app-distribution-site.mushroom-lab.workers.dev/">
+  <meta property="og:image" content="https://app-distribution-site.mushroom-lab.workers.dev/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/top.js"></script>
+  <!-- 構造化データ(検索エンジン向け): サイトと運営者 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Mushroom Lab",
+    "url": "https://app-distribution-site.mushroom-lab.workers.dev/",
+    "inLanguage": "ja",
+    "description": "個人で開発した Windows 向けアプリを無料で配布しているサイト",
+    "publisher": { "@type": "Person", "name": "mushroom-lab", "url": "https://github.com/mushroom-lab-sys" }
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <a class="brand" href="/">
         <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg></span>
-        [サイト名]
+        Mushroom Lab
       </a>
       <nav class="site-nav" aria-label="メインメニュー">
         <a href="#apps">アプリ一覧</a>
         <a href="#downloads">ダウンロード数</a>
         <a href="#about">このサイトについて</a>
-        <a href="https://github.com/[user]">GitHub</a>
+        <a href="https://github.com/mushroom-lab-sys">GitHub</a>
       </nav>
     </div>
   </header>
@@ -105,8 +119,8 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span>© [年] [作者名]</span>
-      <span><a href="https://github.com/[user]">GitHub</a></span>
+      <span>© 2026 mushroom-lab</span>
+      <span><a href="https://github.com/mushroom-lab-sys">GitHub</a></span>
     </div>
   </footer>
 </body>

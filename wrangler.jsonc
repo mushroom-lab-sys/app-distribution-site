@@ -5,12 +5,12 @@
   "compatibility_date": "2026-11-01",
 
   // 静的ファイル(public/)は無料・無制限で配信される。
-  // /api/* と /apps/*(アプリ詳細ページ。タイトル・OGPを差し込む)だけWorkerを通す
+  // /api/*・/apps/*(アプリ詳細ページ。本文・OGP・構造化データを差し込む)・/sitemap.xml だけWorkerを通す
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/apps/*"]
+    "run_worker_first": ["/api/*", "/apps/*", "/sitemap.xml"]
   },
 
   "d1_databases": [
