@@ -1,4 +1,5 @@
 import { api, appPath, el, formatDate } from './common.js';
+import { niceScale, rankApps, sharePercent, ticksOf } from './ranking.js';
 
 const FILE_ICON =
   '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2457C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
@@ -39,31 +40,20 @@ function renderDownloads(apps) {
   renderBarChart(chart, apps, total);
 }
 
-/** 横軸の目盛り: 最大値を 1・2・5 × 10^n の刻みで切り上げ、4区間前後にする */
-function niceScale(max) {
-  if (max <= 0) return { max: 4, step: 1 };
-  const raw = max / 4;
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw));
-  return { max: Math.ceil(max / step) * step, step };
-}
-
 /** アプリ別ダウンロード数の横棒グラフ(多い順)。値は文字でも表示し、色・長さだけに頼らない */
 function renderBarChart(chart, apps, total) {
-  // 多い順。同数は名前順で、順位は同じにする(1, 1, 3 …)
-  const sorted = [...apps].sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name, 'ja'));
-  const scale = niceScale(sorted[0].downloads);
-  const ticks = [];
-  for (let v = 0; v <= scale.max; v += scale.step) ticks.push(v);
+  // 多い順・同数は同順位(計算は ranking.js)
+  const ranked = rankApps(apps);
+  const scale = niceScale(ranked[0].downloads);
+  const ticks = ticksOf(scale);
   const pos = (v) => (v / scale.max) * 100;
 
   const tooltip = el('div', { class: 'bar-tooltip', role: 'tooltip', hidden: true });
   const gridLines = () => ticks.map((t) => el('span', { class: `bar-grid${t === 0 ? ' is-base' : ''}`, style: `left:${pos(t)}%`, 'aria-hidden': 'true' }));
 
-  let rank = 0;
-  const rows = sorted.map((a, i) => {
-    if (i === 0 || a.downloads !== sorted[i - 1].downloads) rank = i + 1;
-    const share = total > 0 ? Math.round((a.downloads / total) * 100) : 0;
+  const rows = ranked.map((a) => {
+    const { rank } = a;
+    const share = sharePercent(a.downloads, total);
     const summary = `${rank}位 ${a.name}: ${formatCount(a.downloads)} 回(全体の ${share}%)`;
     const area = el(
       'div',

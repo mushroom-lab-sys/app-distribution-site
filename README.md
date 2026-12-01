@@ -30,7 +30,7 @@ Cloudflare の無料枠だけで運用できるように設計しています。
 | 管理者認証 | Cloudflare Access の JWT を [jose](https://github.com/panva/jose) で検証 |
 | フロントエンド | HTML / CSS / JavaScript(ES Modules。フレームワーク・ビルド工程なし) |
 | テスト | Vitest + `@cloudflare/vitest-plugin`(Workers ランタイム上で実行) |
-| CI | GitHub Actions(型チェック・テスト) |
+| CI / CD | GitHub Actions(型チェック・テスト → main への push でテストが通ったら本番へ自動デプロイ) |
 
 ```mermaid
 flowchart LR
@@ -65,14 +65,32 @@ flowchart LR
 
 ## テスト
 
-API・認証・ページ配信・ダウンロード集計を、本番と同じ Workers ランタイム上でテストしています(45件)。
+75件のテストを、push・プルリクエストのたびに GitHub Actions で自動実行しています。
+
+**Worker(50件)**: API・認証・ページ配信・ダウンロード集計・SEO を、本番と同じ Workers ランタイム上でテストしています。
 
 - 公開API: 一覧・詳細・コメント投稿の入力チェック・連投制限・Turnstile 失敗時の拒否
 - 管理API: 正しい JWT だけが通ること(AUD違い・期限切れ・署名の偽造・ヘッダー偽装をすべて拒否)
 - ページ: タイトル・OGP の差し込み、HTML のエスケープ、存在しないアプリの 404
 - ダウンロード: 重複の除外、クローラーの除外、生 IP を保存しないこと
 
+SEO: 本文・構造化データの差し込みとエスケープ、サイトマップ
+
 外部サービス(Turnstile・Access の公開鍵)への通信はモックに差し替えています。
+
+**画面の JavaScript(25件)**: DOM に依存しない計算・判定を切り出して Node 上でテストしています。
+
+- ランキング: 横軸の目盛り(1・2・5 刻み)、同数は同順位、割合
+- 管理画面の公開前チェック: 必須項目の抜け、仮の文字「[…]」の検出
+- 共通処理: 日本時間への変換、危険な URL(`javascript:` など)の除外、エラーメッセージ
+
+## 自動デプロイ
+
+`main` に push すると、型チェックとテストがすべて通った場合だけ、GitHub Actions が次を順に実行します。プルリクエストではデプロイしません。
+
+1. 本番 D1 へのマイグレーション(新しいものがあれば)
+2. `wrangler deploy`
+3. 公開ページ・API・サイトマップが応答するかの確認
 
 ```bash
 npm test
