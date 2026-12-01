@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>アプリ管理 | [サイト名] 管理</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/admin-apps.js"></script>
+</head>
+<body>
+  <!-- 管理APIは Cloudflare Access の JWT を検証する(src/lib/auth.ts)。workers.dev 公開中は本番の管理APIは常に 403 で、管理は npm run admin(ローカル + 本番D1)で行う -->
+  <div class="admin">
+    <nav class="admin-nav" aria-label="管理メニュー">
+      <span class="title">[サイト名] 管理</span>
+      <a href="/admin/">コメント</a>
+      <a href="/admin/apps" aria-current="page">アプリ管理</a>
+      <a href="/">公開サイトを見る</a>
+    </nav>
+
+    <main class="admin-main">
+      <div class="admin-head">
+        <h1>アプリ管理</h1>
+        <button class="btn btn-primary" type="button" id="new-app-btn">アプリを追加</button>
+      </div>
+      <p class="form-message" id="admin-message" role="status"></p>
+
+      <form class="panel app-form" id="app-form" hidden novalidate>
+        <h2 id="form-title">アプリを追加</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">アプリ名 <span class="req">必須</span></label>
+            <input id="f-name" name="name" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="f-slug">URL用ID(slug) <span class="req">必須</span></label>
+            <input id="f-slug" name="slug" class="mono" maxlength="64" required pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="f-slug-hint">
+            <span class="hint" id="f-slug-hint">半角英小文字・数字・ハイフン。URLは /apps/<span id="slug-preview">…</span> になります</span>
+          </div>
+          <div class="field field-wide">
+            <label for="f-tagline">キャッチコピー(一言で何ができるか)</label>
+            <input id="f-tagline" name="tagline" maxlength="200">
+          </div>
+          <div class="field field-wide">
+            <label for="f-description">概要</label>
+            <textarea id="f-description" name="description" rows="5" maxlength="5000"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-features">主な機能</label>
+            <textarea id="f-features" name="features" rows="5" aria-describedby="f-features-hint"></textarea>
+            <span class="hint" id="f-features-hint">1行に1つ</span>
+          </div>
+          <div class="field">
+            <label for="f-usageSteps">使い方</label>
+            <textarea id="f-usageSteps" name="usageSteps" rows="5" aria-describedby="f-usage-hint"></textarea>
+            <span class="hint" id="f-usage-hint">1行に1手順</span>
+          </div>
+          <div class="field">
+            <label for="f-version">バージョン</label>
+            <input id="f-version" name="version" class="mono" maxlength="50" placeholder="v1.0.0">
+          </div>
+          <div class="field">
+            <label for="f-platform">対応OS</label>
+            <input id="f-platform" name="platform" maxlength="100" placeholder="Windows 10 / 11">
+          </div>
+          <div class="field">
+            <label for="f-language">使用言語</label>
+            <input id="f-language" name="language" maxlength="100" placeholder="Rust / TypeScript など">
+          </div>
+          <div class="field">
+            <label for="f-fileSize">ファイルサイズ</label>
+            <input id="f-fileSize" name="fileSize" maxlength="50" placeholder="12 MB">
+          </div>
+          <div class="field">
+            <label for="f-license">ライセンス</label>
+            <input id="f-license" name="license" maxlength="100" placeholder="MIT">
+          </div>
+          <div class="field field-wide">
+            <label for="f-downloadUrl">ダウンロードURL(GitHub Releases)</label>
+            <input id="f-downloadUrl" name="downloadUrl" type="url" maxlength="500" placeholder="https://github.com/user/repo/releases/latest">
+          </div>
+          <div class="field field-wide">
+            <label for="f-repoUrl">リポジトリURL</label>
+            <input id="f-repoUrl" name="repoUrl" type="url" maxlength="500" placeholder="https://github.com/user/repo">
+          </div>
+          <div class="field field-wide">
+            <label for="f-screenshotUrl">スクリーンショット / 操作GIF のURL</label>
+            <input id="f-screenshotUrl" name="screenshotUrl" type="url" maxlength="500" placeholder="https://raw.githubusercontent.com/user/repo/main/docs/screenshot.png" aria-describedby="f-shot-hint">
+            <span class="hint" id="f-shot-hint">GitHub や R2 に置いた画像のURL。空欄なら表示しません。SNSで共有したときの画像にも使われます</span>
+          </div>
+          <label class="check field-wide">
+            <input type="checkbox" id="f-isPublished" name="isPublished">
+            公開する(オフにすると一覧・詳細ページに表示されません)
+          </label>
+        </div>
+
+        <div class="admin-actions">
+          <button class="btn btn-secondary" type="button" id="cancel-btn">キャンセル</button>
+          <button class="btn btn-primary" type="submit" id="save-btn">保存する</button>
+        </div>
+      </form>
+
+      <div class="comment-list" id="app-list" aria-live="polite"></div>
+    </main>
+  </div>
+</body>
+</html>

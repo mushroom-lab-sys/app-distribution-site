@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app-distribution-site",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+
+  // 静的ファイル(public/)は無料・無制限で配信される。
+  // /api/* と /apps/*(アプリ詳細ページ。タイトル・OGPを差し込む)だけWorkerを通す
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/apps/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-distribution-site",
+      // `npx wrangler d1 create app-distribution-site` で作成した本番DB(2026-12-01作成、場所: apac)
+      "database_id": "79668d54-629b-44d3-b2fe-15fb7328f4fd",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // Turnstileのサイトキー(公開してよい値)。ホスト名 app-distribution-site.mushroom-lab.workers.dev 用
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGbGbWZfKHeKL72o",
+    // 管理画面に入れるメールアドレス(Cloudflare Accessで認証したもの)。カンマ区切りで複数可
+    "ADMIN_EMAIL": "",
+    // Cloudflare Access のチームドメイン(例: myteam.cloudflareaccess.com)
+    "ACCESS_TEAM_DOMAIN": "",
+    // Cloudflare Access アプリケーションの「アプリケーション オーディエンス (AUD) タグ」
+    "ACCESS_AUD": ""
+  },
+
+  // workers.dev のURLで公開する(独自ドメインなし)。
+  // workers.dev では管理画面だけを Cloudflare Access で守れないため、本番の管理APIは常に 403(src/lib/auth.ts)。
+  // 管理は `npm run admin`(wrangler.admin.jsonc: ローカル + 本番D1)で行う
+  "workers_dev": true,
+  // バージョンごとのプレビューURLは使わない(Access の保護外になるため)
+  "preview_urls": false
+
+  // シークレットは `npx wrangler secret put TURNSTILE_SECRET_KEY` などで登録(このファイルには書かない)
+}

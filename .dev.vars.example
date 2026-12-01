@@ -1,0 +1,13 @@
+# ローカル開発用。このファイルを .dev.vars にコピーして使う(.dev.vars はGitに入れない)
+
+# Cloudflare公式のTurnstileテスト用シークレット(常に成功する)
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# IPアドレスをハッシュ化するときのソルト(本番は wrangler secret put で長いランダム文字列を登録)
+IP_HASH_SALT=local-dev-salt
+
+# ローカルでは Cloudflare Access がないので管理APIの認証をスキップする。本番では絶対に設定しない
+ADMIN_DEV_BYPASS=true
+
+# ローカルでは本番のサイトキーが使えない(ホスト名が違う)ため、公式のテスト用サイトキーで上書きする
+TURNSTILE_SITE_KEY=1x00000000000000000000AA

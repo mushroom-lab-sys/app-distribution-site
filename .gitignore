@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.log
+
+# ドキュメント類は公開しない(手元にだけ置く)
+CLAUDE.md
+README.md
+docs/

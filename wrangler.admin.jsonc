@@ -1,0 +1,35 @@
+// 管理用: 自分のPCで管理画面を開き、本番の D1 を直接操作する設定(`npm run admin` → http://localhost:8788/admin/)
+// - workers.dev では管理画面だけを Cloudflare Access で守れないため、本番の管理APIは拒否(403)のままにし、
+//   管理はこの方法で行う。使えるのは `wrangler login` 済みのPC(= Cloudflare アカウントの持ち主)だけ
+// - 認証は .dev.vars の ADMIN_DEV_BYPASS=true でスキップする(localhost でだけ動く)
+// - このファイルでデプロイしないこと(`npm run deploy` は wrangler.jsonc を使う)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app-distribution-site",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/apps/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-distribution-site",
+      "database_id": "79668d54-629b-44d3-b2fe-15fb7328f4fd",
+      "migrations_dir": "migrations",
+      // ローカル開発中でも本番の D1 につなぐ
+      "remote": true
+    }
+  ],
+  "vars": {
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "ADMIN_EMAIL": "",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // 管理画面に「本番DBを操作中」の帯を出す
+    "ENV_LABEL": "本番DBを操作中"
+  }
+}
